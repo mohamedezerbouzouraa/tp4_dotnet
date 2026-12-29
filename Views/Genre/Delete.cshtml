@@ -1,0 +1,20 @@
+@model Genre
+@{
+    ViewData["Title"] = "Supprimer un genre";
+    var canDelete = ViewBag.CanDelete is bool b && b;
+}
+
+<div class="detail-card">
+    <h2>Supprimer ce genre ?</h2>
+    <p>@Model.Name</p>
+
+    @if (!canDelete)
+    {
+        <div class="alert alert-warning">Ce genre contient des films : suppression impossible.</div>
+    }
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger" disabled="@(!canDelete)">Supprimer</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
+    </form>
+</div>

@@ -1,0 +1,81 @@
+@model MovieIndexViewModel
+@{
+    ViewData["Title"] = "Films";
+    var result = Model.Result;
+}
+
+<h2 class="text-center">Liste des films</h2>
+
+<form method="get" asp-action="Index" class="row g-2 justify-content-center mb-3">
+    <div class="col-auto">
+        <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Rechercher un titre" />
+    </div>
+    <div class="col-auto">
+        <select name="genreId" class="form-select" asp-items="Model.Genres">
+            <option value="">Tous les genres</option>
+        </select>
+    </div>
+    <div class="col-auto form-check align-self-center">
+        <input type="checkbox" name="onlyAvailable" value="true" class="form-check-input" id="onlyAvailable" checked="@Model.OnlyAvailable" />
+        <label class="form-check-label" for="onlyAvailable">Disponibles</label>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+    </div>
+</form>
+
+@if (User.IsInRole("Admin"))
+{
+    <p class="text-center">
+        <a class="btn btn-success" asp-action="Create">Ajouter un film</a>
+    </p>
+}
+
+<table class="table table-striped table-centered">
+    <thead>
+        <tr>
+            <th><a asp-action="Index" asp-route-keyword="@Model.Keyword" asp-route-genreId="@Model.GenreId" asp-route-onlyAvailable="@Model.OnlyAvailable" asp-route-sortOrder="@Model.NameSort" asp-route-page="1" asp-route-pageSize="@result.PageSize">Titre</a></th>
+            <th><a asp-action="Index" asp-route-keyword="@Model.Keyword" asp-route-genreId="@Model.GenreId" asp-route-onlyAvailable="@Model.OnlyAvailable" asp-route-sortOrder="@Model.GenreSort" asp-route-page="1" asp-route-pageSize="@result.PageSize">Genre</a></th>
+            <th>Disponible</th>
+            <th class="text-end">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in result.Items)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Genre?.Name</td>
+                <td>@(item.IsAvailable ? "Oui" : "Non")</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Détails</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Modifier</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Supprimer</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="pager">
+    <a class="btn btn-outline-dark @(result.HasPrevious ? "" : "disabled")"
+       asp-action="Index"
+       asp-route-keyword="@Model.Keyword"
+       asp-route-genreId="@Model.GenreId"
+       asp-route-onlyAvailable="@Model.OnlyAvailable"
+       asp-route-sortOrder="@Model.SortOrder"
+       asp-route-page="@(result.Page - 1)"
+       asp-route-pageSize="@result.PageSize">Précédent</a>
+    <span>Page @result.Page / @result.TotalPages (@result.TotalCount films)</span>
+    <a class="btn btn-outline-dark @(result.HasNext ? "" : "disabled")"
+       asp-action="Index"
+       asp-route-keyword="@Model.Keyword"
+       asp-route-genreId="@Model.GenreId"
+       asp-route-onlyAvailable="@Model.OnlyAvailable"
+       asp-route-sortOrder="@Model.SortOrder"
+       asp-route-page="@(result.Page + 1)"
+       asp-route-pageSize="@result.PageSize">Suivant</a>
+</div>
